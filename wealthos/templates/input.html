@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WealthOS — Data Entry</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0F11;--surface:#16181C;--surface2:#1E2126;--surface3:#252930;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#F0EEE8;--text2:#9A9890;--text3:#5A5855;
+  --blue:#4A9EFF;--green:#3ECF8E;--amber:#F5A623;--red:#F25C54;
+  --radius:10px;--radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:54px;
+  border-bottom:1px solid var(--border);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;background:var(--blue);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#fff}
+.firm{font-size:14px;font-weight:500}
+.btn{padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  text-decoration:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:#3a8ef0;color:#fff}
+.btn-danger{background:rgba(242,92,84,0.12);border-color:var(--red);color:var(--red)}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 54px)}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:16px;overflow-y:auto}
+.sb-section{margin-bottom:20px}
+.sb-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);
+  padding:0 8px;margin-bottom:6px}
+.sb-client{padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:space-between;border:1px solid transparent;
+  transition:all .15s}
+.sb-client:hover{background:var(--surface2);border-color:var(--border)}
+.sb-client.active{background:rgba(74,158,255,0.08);border-color:rgba(74,158,255,0.2);color:var(--blue)}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.new-client{padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;
+  color:var(--blue);display:flex;align-items:center;gap:5px;border:1px dashed rgba(74,158,255,0.3);
+  margin-top:6px;transition:all .15s;background:none;width:100%;font-family:inherit}
+.new-client:hover{background:rgba(74,158,255,0.05)}
+
+/* MAIN CONTENT */
+.content{padding:20px 28px;overflow-y:auto}
+.section-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.stab{padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);background:none;color:var(--text2);
+  font-family:inherit;transition:all .15s}
+.stab.on{background:rgba(74,158,255,0.1);border-color:rgba(74,158,255,0.3);color:var(--blue)}
+
+/* FORM SECTIONS */
+.fsec{display:none}
+.fsec.on{display:block}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.form-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:8px 10px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.field input::placeholder{color:var(--text3)}
+select option{background:var(--surface2)}
+
+/* DYNAMIC ROWS */
+.row-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.dyn-row{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px;position:relative}
+.dyn-row-grid{display:grid;gap:8px}
+.dyn-row-del{position:absolute;top:8px;right:8px;background:none;border:none;
+  color:var(--text3);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;
+  transition:color .15s}
+.dyn-row-del:hover{color:var(--red)}
+.add-row-btn{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--blue);
+  background:none;border:1px dashed rgba(74,158,255,0.3);border-radius:var(--radius-sm);
+  padding:8px 14px;cursor:pointer;width:100%;justify-content:center;font-family:inherit;
+  transition:all .15s}
+.add-row-btn:hover{background:rgba(74,158,255,0.05)}
+
+/* SECTION HEADING */
+.section-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-h h3{font-size:15px;font-weight:500;color:var(--text)}
+.section-divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+
+/* STATUS */
+.status-bar{background:var(--surface);border-radius:var(--radius-sm);padding:10px 14px;
+  font-size:12px;margin-top:14px;display:none;align-items:center;gap:8px;
+  border:1px solid var(--border)}
+.status-bar.show{display:flex}
+.status-bar.ok{border-color:var(--green);color:var(--green);background:rgba(62,207,142,0.08)}
+.status-bar.err{border-color:var(--red);color:var(--red);background:rgba(242,92,84,0.08)}
+
+/* SAVE BAR */
+.save-bar{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+.hint{font-size:11px;color:var(--text3);margin-top:4px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <div class="logo">CC</div>
+    <span class="firm">WealthOS — Data Entry</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="/" class="btn">← Dashboard</a>
+    {% if slug %}<a href="/client/{{ slug }}" target="_blank" class="btn">Preview portal →</a>{% endif %}
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR: client list -->
+  <div class="sidebar">
+    <div class="sb-section">
+      <div class="sb-label">Clients</div>
+      {% for c in clients_list %}
+      <div class="sb-client {{ 'active' if c == slug else '' }}" onclick="location.href='/input?client={{ c }}'">
+        <span>{{ c }}</span>
+        <span class="sb-dot"></span>
+      </div>
+      {% endfor %}
+      <button class="new-client" onclick="location.href='/input'">+ New client</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+    <div style="font-size:11px;color:var(--text3);padding:0 8px;line-height:1.6">
+      Enter raw data here. The system fetches live prices automatically and computes all calculations.
+    </div>
+  </div>
+
+  <!-- MAIN: data entry form -->
+  <div class="content">
+    <div class="section-tabs">
+      <button class="stab on" onclick="showSec('profile',this)">Client Profile</button>
+      <button class="stab" onclick="showSec('equities',this)">Equities</button>
+      <button class="stab" onclick="showSec('mf',this)">Mutual Funds</button>
+      <button class="stab" onclick="showSec('fd',this)">Fixed Deposits</button>
+      <button class="stab" onclick="showSec('sip',this)">SIPs & SWPs</button>
+      <button class="stab" onclick="showSec('insurance',this)">Insurance & PPF</button>
+    </div>
+
+    <div id="status-bar" class="status-bar"></div>
+
+    <!-- PROFILE -->
+    <div id="fsec-profile" class="fsec on">
+      <div class="section-h"><h3>Client profile</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>Client slug (URL id) *</label>
+          <input id="f-slug" placeholder="e.g. sharma_family" value="{{ client.slug or '' }}">
+          <div class="hint">→ portal.candorcapital.in/client/[slug]</div></div>
+        <div class="field"><label>Full name *</label>
+          <input id="f-name" placeholder="Mr. XYZ & Family" value="{{ client.name or '' }}"></div>
+        <div class="field"><label>Email</label>
+          <input id="f-email" type="email" placeholder="client@example.com" value="{{ client.email or '' }}"></div>
+        <div class="field"><label>Phone</label>
+          <input id="f-phone" placeholder="+91 98765 43210" value="{{ client.phone or '' }}"></div>
+        <div class="field"><label>Advisor name</label>
+          <input id="f-advisor" placeholder="Candor Capital" value="{{ client.advisor or '' }}"></div>
+        <div class="field"><label>Risk profile</label>
+          <select id="f-risk">
+            <option {{ 'selected' if client.risk == 'conservative' }}>conservative</option>
+            <option {{ 'selected' if client.risk == 'moderate' }}>moderate</option>
+            <option {{ 'selected' if client.risk == 'aggressive' }}>aggressive</option>
+          </select></div>
+      </div>
+    </div>
+
+    <!-- EQUITIES -->
+    <div id="fsec-equities" class="fsec">
+      <div class="section-h">
+        <h3>Equity holdings</h3>
+        <span style="font-size:12px;color:var(--text3)">Live prices fetched automatically from NSE</span>
+      </div>
+      <div id="eq-list" class="row-list"></div>
+      <button class="add-row-btn" onclick="addEquity()">+ Add stock holding</button>
+    </div>
+
+    <!-- MUTUAL FUNDS -->
+    <div id="fsec-mf" class="fsec">
+      <div class="section-h">
+        <h3>Mutual fund holdings</h3>
+        <span style="font-size:12px;color:var(--text3)">NAVs fetched from AMFI daily</span>
+      </div>
+      <div id="mf-list" class="row-list"></div>
+      <button class="add-row-btn" onclick="addMF()">+ Add mutual fund</button>
+    </div>
+
+    <!-- FIXED DEPOSITS -->
+    <div id="fsec-fd" class="fsec">
+      <div class="section-h"><h3>Fixed deposits</h3></div>
+      <div id="fd-list" class="row-list"></div>
+      <button class="add-row-btn" onclick="addFD()">+ Add fixed deposit</button>
+    </div>
+
+    <!-- SIP / SWP -->
+    <div id="fsec-sip" class="fsec">
+      <div class="section-h"><h3>SIP mandates</h3></div>
+      <div id="sip-list" class="row-list"></div>
+      <button class="add-row-btn" onclick="addSIP()">+ Add SIP</button>
+      <hr class="section-divider">
+      <div class="section-h"><h3>SWP mandates</h3></div>
+      <div id="swp-list" class="row-list"></div>
+      <button class="add-row-btn" onclick="addSWP()">+ Add SWP</button>
+    </div>
+
+    <!-- INSURANCE & PPF -->
+    <div id="fsec-insurance" class="fsec">
+      <div class="section-h"><h3>PPF account</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>Current PPF value (₹)</label>
+          <input id="f-ppf-value" type="number" placeholder="633000" value="{{ client.ppf_value or '' }}"></div>
+        <div class="field"><label>Total invested in PPF (₹)</label>
+          <input id="f-ppf-cost" type="number" placeholder="633000" value="{{ client.ppf_cost or '' }}"></div>
+      </div>
+      <hr class="section-divider">
+      <div class="section-h"><h3>Insurance policies</h3></div>
+      <div id="ins-list" class="row-list"></div>
+      <button class="add-row-btn" onclick="addIns()">+ Add insurance policy</button>
+    </div>
+
+    <!-- SAVE -->
+    <div class="save-bar">
+      <button class="btn btn-primary" onclick="saveAll()">Save all changes</button>
+      {% if slug %}
+      <a href="/client/{{ slug }}" target="_blank" class="btn">Preview →</a>
+      <a href="/api/export/{{ slug }}" class="btn">Export JSON</a>
+      {% endif %}
+      <span style="font-size:12px;color:var(--text3)">All changes saved to local JSON file</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// Pre-load existing data
+const existing = {{ client | tojson }};
+let equities  = existing.equities  || [];
+let mfs       = existing.mutual_funds || [];
+let fds       = existing.fixed_deposits || [];
+let sips      = existing.sips || [];
+let swps      = existing.swps || [];
+let insurance = existing.insurance || [];
+
+function showSec(id, btn) {
+  document.querySelectorAll('.fsec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('on'));
+  document.getElementById('fsec-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ── Generic row renderer ─────────────────────────────────────────
+function renderRows(containerId, items, fields, onDelete) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  items.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'dyn-row';
+    const cols = fields.length <= 3 ? fields.length : Math.ceil(fields.length / 2);
+    div.innerHTML = `
+      <button class="dyn-row-del" onclick="(${onDelete.toString()})(${idx})">✕</button>
+      <div class="dyn-row-grid" style="grid-template-columns:repeat(${cols},1fr)">
+        ${fields.map(f => `
+          <div class="field">
+            <label>${f.label}</label>
+            ${f.type === 'select' ?
+              `<select onchange="(${onDelete.toString().replace('del','upd')})" data-idx="${idx}" data-key="${f.key}" onchange="updateItem('${containerId}',${idx},'${f.key}',this.value)">
+                ${f.options.map(o => `<option ${item[f.key]==o?'selected':''}>${o}</option>`).join('')}
+              </select>` :
+              `<input type="${f.type||'text'}" value="${item[f.key]||''}" placeholder="${f.placeholder||''}"
+               oninput="updateItem('${containerId}',${idx},'${f.key}',this.value)">`
+            }
+          </div>`).join('')}
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function updateItem(container, idx, key, val) {
+  if (container === 'eq-list')  equities[idx][key]  = isNaN(val) || val==='' ? val : +val;
+  if (container === 'mf-list')  mfs[idx][key]       = isNaN(val) || val==='' ? val : +val;
+  if (container === 'fd-list')  fds[idx][key]       = isNaN(val) || val==='' ? val : +val;
+  if (container === 'sip-list') sips[idx][key]      = isNaN(val) || val==='' ? val : +val;
+  if (container === 'swp-list') swps[idx][key]      = isNaN(val) || val==='' ? val : +val;
+  if (container === 'ins-list') insurance[idx][key] = isNaN(val) || val==='' ? val : +val;
+}
+
+// ── Equity ───────────────────────────────────────────────────────
+const EQ_FIELDS = [
+  {key:'symbol',    label:'NSE Symbol',    placeholder:'HDFCBANK'},
+  {key:'name',      label:'Company name',  placeholder:'HDFC Bank'},
+  {key:'sector',    label:'Sector',        placeholder:'Financial'},
+  {key:'cap',       label:'Market cap',    type:'select', options:['Large Cap','Mid Cap','Small Cap']},
+  {key:'quantity',  label:'Quantity',      type:'number', placeholder:'100'},
+  {key:'avg_price', label:'Avg buy price (₹)', type:'number', placeholder:'1200.50'},
+];
+function addEquity() { equities.push({}); renderEquities(); }
+function delEquity(i) { equities.splice(i,1); renderEquities(); }
+function renderEquities() { renderRows('eq-list', equities, EQ_FIELDS, delEquity); }
+renderEquities();
+
+// ── MF ───────────────────────────────────────────────────────────
+const MF_FIELDS = [
+  {key:'name',        label:'Scheme name',   placeholder:'HDFC Flexi Cap Fund'},
+  {key:'amc',         label:'AMC',           placeholder:'HDFC'},
+  {key:'type',        label:'MF type',       type:'select', options:['Equity MF','Hybrid MF','Debt MF']},
+  {key:'sub_cat',     label:'Sub-category',  placeholder:'Flexi Cap'},
+  {key:'scheme_code', label:'AMFI code',     type:'number', placeholder:'119598'},
+  {key:'units',       label:'Units held',    type:'number', placeholder:'158.55'},
+  {key:'avg_nav',     label:'Avg NAV (₹)',   type:'number', placeholder:'1892.05'},
+  {key:'investment_date', label:'Investment date', type:'date'},
+];
+function addMF() { mfs.push({type:'Equity MF'}); renderMFs(); }
+function delMF(i) { mfs.splice(i,1); renderMFs(); }
+function renderMFs() { renderRows('mf-list', mfs, MF_FIELDS, delMF); }
+renderMFs();
+
+// ── FD ───────────────────────────────────────────────────────────
+const FD_FIELDS = [
+  {key:'bank',        label:'Bank name',     placeholder:'AU Small Finance Bank'},
+  {key:'invested',    label:'Amount (₹)',    type:'number', placeholder:'250000'},
+  {key:'roi',         label:'Interest rate (decimal)', type:'number', placeholder:'0.0775'},
+  {key:'start_date',  label:'Start date',    type:'date'},
+  {key:'maturity_date',label:'Maturity date', type:'date'},
+  {key:'payout',      label:'Payout type',   type:'select', options:['At Maturity','Monthly','Quarterly']},
+  {key:'instruction', label:'On maturity',   type:'select', options:['Renewal','Redemption']},
+];
+function addFD() { fds.push({payout:'At Maturity',instruction:'Renewal'}); renderFDs(); }
+function delFD(i) { fds.splice(i,1); renderFDs(); }
+function renderFDs() { renderRows('fd-list', fds, FD_FIELDS, delFD); }
+renderFDs();
+
+// ── SIP ──────────────────────────────────────────────────────────
+const SIP_FIELDS = [
+  {key:'scheme',  label:'Scheme name',  placeholder:'Kotak Multicap Fund'},
+  {key:'amount',  label:'Amount (₹)',   type:'number', placeholder:'1000'},
+  {key:'investor',label:'Investor',     placeholder:'Mr. XYZ'},
+];
+function addSIP() { sips.push({}); renderSIPs(); }
+function delSIP(i) { sips.splice(i,1); renderSIPs(); }
+function renderSIPs() { renderRows('sip-list', sips, SIP_FIELDS, delSIP); }
+renderSIPs();
+
+// ── SWP ──────────────────────────────────────────────────────────
+const SWP_FIELDS = [
+  {key:'scheme',  label:'Scheme name',  placeholder:'Kotak Equity Arbitrage Fund'},
+  {key:'amount',  label:'Amount (₹)',   type:'number', placeholder:'26000'},
+  {key:'investor',label:'Investor',     placeholder:'Mrs. XYZ'},
+];
+function addSWP() { swps.push({}); renderSWPs(); }
+function delSWP(i) { swps.splice(i,1); renderSWPs(); }
+function renderSWPs() { renderRows('swp-list', swps, SWP_FIELDS, delSWP); }
+renderSWPs();
+
+// ── Insurance ────────────────────────────────────────────────────
+const INS_FIELDS = [
+  {key:'name',            label:'Policy name',    placeholder:'LIC Jeevan Shree'},
+  {key:'type',            label:'Type',           type:'select', options:['Endowment','ULIP','Term','Money Back']},
+  {key:'sum_assured',     label:'Sum assured (₹)',type:'number', placeholder:'1000000'},
+  {key:'annual_premium',  label:'Annual prem (₹)',type:'number', placeholder:'25000'},
+  {key:'end_date',        label:'End date',       type:'date'},
+  {key:'next_premium_due',label:'Next premium due',type:'date'},
+];
+function addIns() { insurance.push({type:'Endowment'}); renderIns(); }
+function delIns(i) { insurance.splice(i,1); renderIns(); }
+function renderIns() { renderRows('ins-list', insurance, INS_FIELDS, delIns); }
+renderIns();
+
+// ── Save all ─────────────────────────────────────────────────────
+async function saveAll() {
+  const slug = document.getElementById('f-slug').value.trim().toLowerCase().replace(/\s+/g,'_');
+  if (!slug) { showStatus('Client slug is required', false); return; }
+
+  const payload = {
+    slug,
+    name:            document.getElementById('f-name').value,
+    email:           document.getElementById('f-email').value,
+    phone:           document.getElementById('f-phone').value,
+    advisor:         document.getElementById('f-advisor').value,
+    risk:            document.getElementById('f-risk').value,
+    ppf_value:       +document.getElementById('f-ppf-value').value || 0,
+    ppf_cost:        +document.getElementById('f-ppf-cost').value || 0,
+    equities,
+    mutual_funds:    mfs,
+    fixed_deposits:  fds,
+    sips,
+    swps,
+    insurance,
+  };
+
+  try {
+    const r = await fetch('/api/save-client', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d.ok) {
+      showStatus(`Saved! Client portal: /client/${d.slug}`, true);
+      // Update URL if new slug
+      if (!window.location.search.includes(slug)) {
+        history.replaceState({}, '', `/input?client=${slug}`);
+      }
+    } else {
+      showStatus(d.error || 'Save failed', false);
+    }
+  } catch(e) {
+    showStatus('Network error: ' + e.message, false);
+  }
+}
+
+function showStatus(msg, ok) {
+  const el = document.getElementById('status-bar');
+  el.textContent = msg;
+  el.className = `status-bar show ${ok ? 'ok' : 'err'}`;
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+</script>
+</body>
+</html>

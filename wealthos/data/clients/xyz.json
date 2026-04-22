@@ -1,0 +1,237 @@
+{
+  "slug": "xyz",
+  "name": "Mr. XYZ & Family",
+  "advisor": "Candor Capital",
+  "email": "xyz@example.com",
+  "ppf_value": 633000,
+  "ppf_cost": 633000,
+  "equities": [
+    {
+      "symbol": "HDFCBANK",
+      "name": "HDFC Bank",
+      "sector": "Financial",
+      "cap": "Large Cap",
+      "quantity": 40,
+      "avg_price": 740.99,
+      "cost": 29639.97,
+      "last_price": 991.2
+    },
+    {
+      "symbol": "LT",
+      "name": "L&T",
+      "sector": "Industrials",
+      "cap": "Large Cap",
+      "quantity": 37,
+      "avg_price": 3278.65,
+      "cost": 121310,
+      "last_price": 4083.5
+    },
+    {
+      "symbol": "SBIN",
+      "name": "SBI",
+      "sector": "Financial",
+      "cap": "Large Cap",
+      "quantity": 106,
+      "avg_price": 637.84,
+      "cost": 67610,
+      "last_price": 982.2
+    },
+    {
+      "symbol": "HAL",
+      "name": "HAL",
+      "sector": "Industrials",
+      "cap": "Large Cap",
+      "quantity": 25,
+      "avg_price": 2558.22,
+      "cost": 63955,
+      "last_price": 4388.7
+    },
+    {
+      "symbol": "RELIANCE",
+      "name": "Reliance",
+      "sector": "Energy",
+      "cap": "Large Cap",
+      "quantity": 45,
+      "avg_price": 1405.1,
+      "cost": 63229,
+      "last_price": 1570.4
+    },
+    {
+      "symbol": "MM",
+      "name": "M&M",
+      "sector": "Consumer Disc",
+      "cap": "Large Cap",
+      "quantity": 20,
+      "avg_price": 1539.84,
+      "cost": 30796,
+      "last_price": 3709.2
+    }
+  ],
+  "mutual_funds": [
+    {
+      "scheme_code": 119598,
+      "name": "HDFC Flexi Cap Fund",
+      "amc": "HDFC",
+      "type": "Equity MF",
+      "sub_cat": "Flexi Cap",
+      "units": 158.55,
+      "avg_nav": 1892.05,
+      "cost": 299984,
+      "last_nav": 2035.53,
+      "investment_date": "2022-04-21"
+    },
+    {
+      "scheme_code": 118834,
+      "name": "Kotak Large & Midcap",
+      "amc": "Kotak",
+      "type": "Equity MF",
+      "sub_cat": "Large and Mid Cap",
+      "units": 3808.98,
+      "avg_nav": 341.3,
+      "cost": 1300000,
+      "last_nav": 355.7,
+      "investment_date": "2022-06-15"
+    },
+    {
+      "scheme_code": 120503,
+      "name": "SBI Large & Midcap",
+      "amc": "SBI",
+      "type": "Equity MF",
+      "sub_cat": "Large and Mid Cap",
+      "units": 2054.72,
+      "avg_nav": 632.69,
+      "cost": 1300000,
+      "last_nav": 653.51,
+      "investment_date": "2022-06-15"
+    },
+    {
+      "scheme_code": 118989,
+      "name": "Franklin India Flexi Cap",
+      "amc": "Franklin",
+      "type": "Equity MF",
+      "sub_cat": "Flexi Cap",
+      "units": 725.5,
+      "avg_nav": 1654.04,
+      "cost": 1200000,
+      "last_nav": 1627.11,
+      "investment_date": "2022-08-10"
+    },
+    {
+      "scheme_code": 119270,
+      "name": "HDFC Balanced Advantage",
+      "amc": "HDFC",
+      "type": "Hybrid MF",
+      "sub_cat": "Dynamic AA",
+      "units": 495.94,
+      "avg_nav": 502.05,
+      "cost": 248986,
+      "last_nav": 522.54,
+      "investment_date": "2021-11-01"
+    },
+    {
+      "scheme_code": 118825,
+      "name": "ABSL Arbitrage Fund",
+      "amc": "ABSL",
+      "type": "Debt MF",
+      "sub_cat": "Arbitrage",
+      "units": 2054.72,
+      "avg_nav": 48.67,
+      "cost": 100000,
+      "last_nav": 50.25,
+      "investment_date": "2023-01-15"
+    }
+  ],
+  "fixed_deposits": [
+    {
+      "bank": "AU Bank",
+      "invested": 255000,
+      "roi": 0.0795,
+      "start_date": "2025-06-18",
+      "maturity_date": "2026-12-18",
+      "payout": "Monthly",
+      "instruction": "Renewal"
+    },
+    {
+      "bank": "AU Bank",
+      "invested": 350000,
+      "roi": 0.071,
+      "start_date": "2025-03-07",
+      "maturity_date": "2027-09-07",
+      "payout": "At Maturity",
+      "instruction": "Redemption"
+    },
+    {
+      "bank": "AU Bank",
+      "invested": 250000,
+      "roi": 0.0775,
+      "start_date": "2025-05-08",
+      "maturity_date": "2026-11-08",
+      "payout": "At Maturity",
+      "instruction": "Renewal"
+    },
+    {
+      "bank": "AU Bank",
+      "invested": 200000,
+      "roi": 0.081,
+      "start_date": "2025-02-07",
+      "maturity_date": "2026-08-07",
+      "payout": "Quarterly",
+      "instruction": "Redemption"
+    },
+    {
+      "bank": "AU Bank",
+      "invested": 245000,
+      "roi": 0.08,
+      "start_date": "2024-10-07",
+      "maturity_date": "2026-04-07",
+      "payout": "At Maturity",
+      "instruction": "Redemption"
+    }
+  ],
+  "sips": [
+    {
+      "scheme": "Kotak Multicap Fund",
+      "amount": 1000
+    },
+    {
+      "scheme": "Quant Active Fund",
+      "amount": 1000
+    },
+    {
+      "scheme": "Kotak Multicap Fund",
+      "amount": 1000
+    },
+    {
+      "scheme": "Quant Active Fund",
+      "amount": 1000
+    }
+  ],
+  "swps": [
+    {
+      "scheme": "Kotak Equity Arbitrage Fund",
+      "amount": 26000
+    },
+    {
+      "scheme": "SBI Arbitrage Opp Fund",
+      "amount": 20000
+    }
+  ],
+  "insurance": [
+    {
+      "name": "LIC Jeevan Shree",
+      "type": "Endowment",
+      "sum_assured": 1000000,
+      "annual_premium": 25747,
+      "end_date": "2034-01-01"
+    },
+    {
+      "name": "Kotak Platinum",
+      "type": "Endowment",
+      "sum_assured": 3000000,
+      "annual_premium": 300000,
+      "end_date": "2033-02-16",
+      "next_premium_due": "2028-01-16"
+    }
+  ],
+  "updated_at": "2026-04-21T03:09:27.585539"
+}

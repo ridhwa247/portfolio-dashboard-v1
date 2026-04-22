@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WealthOS — Advisor Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0E0F11;--surface:#16181C;--surface2:#1E2126;--border:rgba(255,255,255,0.07);
+  --text:#F0EEE8;--text2:#9A9890;--text3:#5A5855;
+  --blue:#4A9EFF;--green:#3ECF8E;--amber:#F5A623;--red:#F25C54;--purple:#8B7CF8;
+  --radius:12px;--radius-sm:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:58px;
+  border-bottom:1px solid var(--border);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;background:var(--blue);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:#fff}
+.brand-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.brand-sub{font-size:11px;color:var(--text3);margin-left:4px}
+.nav-right{display:flex;align-items:center;gap:10px}
+.btn{padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  text-decoration:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:#3a8ef0;color:#fff}
+
+/* LAYOUT */
+.main{padding:24px 28px;max-width:1400px}
+
+/* HEADLINE METRICS */
+.headline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.hm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;
+  position:relative;overflow:hidden}
+.hm::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.hm.blue::before{background:var(--blue)}
+.hm.green::before{background:var(--green)}
+.hm.amber::before{background:var(--amber)}
+.hm.purple::before{background:var(--purple)}
+.hm-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.hm-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:600;line-height:1}
+.hm-sub{font-size:12px;color:var(--text2);margin-top:5px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+
+/* CLIENT CARDS GRID */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:600}
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-bottom:24px}
+.client-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:border-color .2s}
+.client-card:hover{border-color:rgba(74,158,255,0.3)}
+.cc-head{padding:16px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.cc-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:600;flex-shrink:0}
+.cc-name{font-weight:500;font-size:14px}
+.cc-advisor{font-size:11px;color:var(--text3);margin-top:1px}
+.cc-body{padding:14px 18px}
+.cc-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.cc-m{text-align:center}
+.cc-m-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:600}
+.cc-m-label{font-size:10px;color:var(--text3);margin-top:2px}
+.alloc-bar{height:5px;border-radius:3px;overflow:hidden;display:flex;gap:1px;margin-bottom:10px}
+.alloc-seg{height:100%;transition:width .5s}
+.cc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;
+  border-top:1px solid var(--border)}
+.cc-alerts{display:flex;gap:5px}
+.alert-dot{width:7px;height:7px;border-radius:50%}
+.ad-action{background:var(--red)}.ad-warn{background:var(--amber)}.ad-ok{background:var(--green)}
+.link-btn{font-size:11px;color:var(--blue);text-decoration:none;display:flex;align-items:center;gap:3px}
+.link-btn:hover{text-decoration:underline}
+
+/* AUM TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10px;font-weight:500;color:var(--text3);padding:10px 16px;
+  border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.tr{text-align:right}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:500}
+.b-green{background:rgba(62,207,142,0.12);color:var(--green)}
+.b-red{background:rgba(242,92,84,0.12);color:var(--red)}
+.b-blue{background:rgba(74,158,255,0.12);color:var(--blue)}
+.b-amber{background:rgba(245,166,35,0.12);color:var(--amber)}
+
+/* Alloc bar colors */
+.seg-eq{background:var(--blue)}
+.seg-mf{background:var(--purple)}
+.seg-fd{background:var(--amber)}
+.seg-ppf{background:var(--green)}
+.seg-dt{background:var(--text3)}
+
+@media(max-width:768px){
+  .headline{grid-template-columns:1fr 1fr}
+  .main{padding:16px}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">
+    <div class="logo">CC</div>
+    <span class="brand-name">WealthOS</span>
+    <span class="brand-sub">Advisor Dashboard</span>
+  </div>
+  <div class="nav-right">
+    <a href="/input" class="btn btn-primary">+ Add / Edit Client</a>
+    <span style="font-size:12px;color:var(--text3)">{{ clients[0].meta.as_of if clients else '' }}</span>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- Headline AUM metrics -->
+  {% set total_aum   = clients | sum(attribute='summary.total_value') %}
+  {% set total_cost  = clients | sum(attribute='summary.total_cost') %}
+  {% set total_pnl   = total_aum - total_cost %}
+  {% set avg_return  = (total_pnl / total_cost * 100) if total_cost else 0 %}
+  {% set total_cf    = clients | sum(attribute='summary.net_monthly_cf') %}
+
+  <div class="headline">
+    <div class="hm blue">
+      <div class="hm-label">Total AUM</div>
+      <div class="hm-val">{% if total_aum >= 1e7 %}₹{{ "%.2f"|format(total_aum/1e7) }} Cr{% else %}₹{{ "%.2f"|format(total_aum/1e5) }} L{% endif %}</div>
+      <div class="hm-sub">{{ clients|length }} active clients</div>
+    </div>
+    <div class="hm green">
+      <div class="hm-label">Total P&L</div>
+      <div class="hm-val {{ 'pos' if total_pnl >= 0 else 'neg' }}">
+        {{ '+' if total_pnl >= 0 else '' }}{% if total_pnl|abs >= 1e7 %}₹{{ "%.2f"|format(total_pnl/1e7) }} Cr{% else %}₹{{ "%.2f"|format(total_pnl/1e5) }} L{% endif %}
+      </div>
+      <div class="hm-sub {{ 'pos' if avg_return >= 0 else 'neg' }}">{{ '+' if avg_return >= 0 else '' }}{{ "%.2f"|format(avg_return) }}% blended</div>
+    </div>
+    <div class="hm amber">
+      <div class="hm-label">Net Monthly Cashflow</div>
+      <div class="hm-val {{ 'pos' if total_cf >= 0 else 'neg' }}">₹{{ "{:,.0f}".format(total_cf|abs) }}</div>
+      <div class="hm-sub">Across all SIPs & SWPs</div>
+    </div>
+    <div class="hm purple">
+      <div class="hm-label">Action Alerts</div>
+      {% set action_count = namespace(n=0) %}
+      {% for c in clients %}{% for a in c.alerts %}{% if a.type == 'action' %}{% set action_count.n = action_count.n + 1 %}{% endif %}{% endfor %}{% endfor %}
+      <div class="hm-val {{ 'neg' if action_count.n > 0 else 'pos' }}">{{ action_count.n }}</div>
+      <div class="hm-sub">Need immediate attention</div>
+    </div>
+  </div>
+
+  <!-- Client cards -->
+  <div class="section-head">
+    <span class="section-title">All Clients</span>
+    <span style="font-size:12px;color:var(--text3)">Live prices · refreshes hourly</span>
+  </div>
+
+  <div class="client-grid">
+    {% set avatar_colors = ['#4A9EFF','#3ECF8E','#F5A623','#8B7CF8','#F25C54','#06B6D4'] %}
+    {% for c in clients %}
+    {% set av_color = avatar_colors[loop.index0 % avatar_colors|length] %}
+    {% set s = c.summary %}
+    {% set pnl_pos = s.total_pnl >= 0 %}
+    <div class="client-card">
+      <div class="cc-head">
+        <div class="cc-avatar" style="background:{{ av_color }}22;color:{{ av_color }}">
+          {{ c.meta.name[:2].upper() }}
+        </div>
+        <div>
+          <div class="cc-name">{{ c.meta.name }}</div>
+          <div class="cc-advisor">{{ c.meta.advisor or 'Candor Capital' }}</div>
+        </div>
+      </div>
+      <div class="cc-body">
+        <div class="cc-metrics">
+          <div class="cc-m">
+            <div class="cc-m-val">{% if s.total_value >= 1e7 %}₹{{ "%.1f"|format(s.total_value/1e7) }}Cr{% else %}₹{{ "%.1f"|format(s.total_value/1e5) }}L{% endif %}</div>
+            <div class="cc-m-label">Portfolio</div>
+          </div>
+          <div class="cc-m">
+            <div class="cc-m-val {{ 'pos' if pnl_pos else 'neg' }}">{{ '+' if pnl_pos else '' }}{{ "%.1f"|format(s.pnl_pct) }}%</div>
+            <div class="cc-m-label">Return</div>
+          </div>
+          <div class="cc-m">
+            <div class="cc-m-val {{ 'pos' if s.net_monthly_cf >= 0 else 'neg' }}">
+              {{ '+' if s.net_monthly_cf >= 0 else '' }}₹{{ "{:,.0f}".format(s.net_monthly_cf|abs) }}
+            </div>
+            <div class="cc-m-label">Net CF/mo</div>
+          </div>
+        </div>
+        <!-- Allocation bar -->
+        <div class="alloc-bar">
+          <div class="alloc-seg seg-eq"   style="width:{{ s.allocation.equity_stocks }}%"></div>
+          <div class="alloc-seg seg-mf"   style="width:{{ (s.allocation.equity_mf + s.allocation.hybrid_mf) }}%"></div>
+          <div class="alloc-seg seg-dt"   style="width:{{ s.allocation.debt_mf }}%"></div>
+          <div class="alloc-seg seg-fd"   style="width:{{ s.allocation.fixed_deposits }}%"></div>
+          <div class="alloc-seg seg-ppf"  style="width:{{ s.allocation.ppf }}%"></div>
+        </div>
+        <div class="cc-foot">
+          <div class="cc-alerts">
+            {% for a in c.alerts %}
+            <div class="alert-dot {{ 'ad-action' if a.type == 'action' else ('ad-warn' if a.type == 'warning' else 'ad-ok') }}"
+                 title="{{ a.title }}"></div>
+            {% endfor %}
+          </div>
+          <a href="/client/{{ c.meta.slug }}" class="link-btn" target="_blank">
+            Share portal →
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- AUM breakdown table -->
+  <div class="section-head"><span class="section-title">Portfolio Summary</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th class="tr">Portfolio Value</th>
+          <th class="tr">Cost</th>
+          <th class="tr">P&L</th>
+          <th class="tr">Return</th>
+          <th class="tr">Equity %</th>
+          <th class="tr">Net CF/mo</th>
+          <th>Alerts</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clients %}
+        {% set s = c.summary %}
+        <tr>
+          <td><strong>{{ c.meta.name }}</strong><br><span style="font-size:11px;color:var(--text3)">/client/{{ c.meta.slug }}</span></td>
+          <td class="tr" style="font-weight:500">
+            {% if s.total_value >= 1e7 %}₹{{ "%.2f"|format(s.total_value/1e7) }} Cr
+            {% else %}₹{{ "%.2f"|format(s.total_value/1e5) }} L{% endif %}
+          </td>
+          <td class="tr" style="color:var(--text2)">
+            {% if s.total_cost >= 1e7 %}₹{{ "%.2f"|format(s.total_cost/1e7) }} Cr
+            {% else %}₹{{ "%.2f"|format(s.total_cost/1e5) }} L{% endif %}
+          </td>
+          <td class="tr {{ 'pos' if s.total_pnl >= 0 else 'neg' }}">
+            {{ '+' if s.total_pnl >= 0 else '' }}{% if s.total_pnl|abs >= 1e5 %}₹{{ "%.1f"|format(s.total_pnl/1e5) }}L{% else %}₹{{ "{:,.0f}".format(s.total_pnl) }}{% endif %}
+          </td>
+          <td class="tr {{ 'pos' if s.pnl_pct >= 0 else 'neg' }}">{{ '+' if s.pnl_pct >= 0 else '' }}{{ "%.2f"|format(s.pnl_pct) }}%</td>
+          <td class="tr">{{ "%.1f"|format(s.equity_pct) }}%</td>
+          <td class="tr {{ 'pos' if s.net_monthly_cf >= 0 else 'neg' }}">
+            {{ '+' if s.net_monthly_cf >= 0 else '' }}₹{{ "{:,.0f}".format(s.net_monthly_cf|abs) }}
+          </td>
+          <td>
+            {% for a in c.alerts %}
+            {% if a.type == 'action' %}<span class="badge b-red">{{ a.cat }}</span>{% endif %}
+            {% endfor %}
+          </td>
+          <td>
+            <a href="/client/{{ c.meta.slug }}" class="btn" target="_blank" style="font-size:11px;padding:5px 10px">Portal</a>
+            <a href="/input?client={{ c.meta.slug }}" class="btn" style="font-size:11px;padding:5px 10px;margin-left:4px">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+        <!-- Totals row -->
+        <tr style="background:rgba(74,158,255,0.04);font-weight:500">
+          <td>Total ({{ clients|length }} clients)</td>
+          <td class="tr">{% if total_aum >= 1e7 %}₹{{ "%.2f"|format(total_aum/1e7) }} Cr{% else %}₹{{ "%.2f"|format(total_aum/1e5) }} L{% endif %}</td>
+          <td class="tr" style="color:var(--text2)">₹{{ "%.2f"|format(total_cost/1e5) }} L</td>
+          <td class="tr {{ 'pos' if total_pnl >= 0 else 'neg' }}">{{ '+' if total_pnl >= 0 else '' }}₹{{ "%.1f"|format(total_pnl/1e5) }}L</td>
+          <td class="tr {{ 'pos' if avg_return >= 0 else 'neg' }}">{{ '+' if avg_return >= 0 else '' }}{{ "%.2f"|format(avg_return) }}%</td>
+          <td class="tr">—</td>
+          <td class="tr {{ 'pos' if total_cf >= 0 else 'neg' }}">{{ '+' if total_cf >= 0 else '' }}₹{{ "{:,.0f}".format(total_cf|abs) }}</td>
+          <td></td><td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {% if clients|length == 0 %}
+  <div style="text-align:center;padding:60px;color:var(--text3)">
+    <p style="font-size:18px;margin-bottom:12px">No clients yet</p>
+    <a href="/input" class="btn btn-primary">Add your first client →</a>
+  </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

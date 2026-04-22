@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ p.meta.name }} — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#F8F7F3;--surface:#FFFFFF;--surface2:#F2F0EB;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.12);
+  --text:#18181A;--text2:#5A5A5E;--text3:#9A9A9E;
+  --blue:#185FA5;--blue-bg:#EBF3FB;--blue-text:#0C447C;
+  --green:#1A8A5E;--green-bg:#E5F5EE;--green-text:#0D5C3D;
+  --amber:#8A5A10;--amber-bg:#FBF1DC;--amber-text:#5C3A08;
+  --red:#9A2A22;--red-bg:#FBEAE9;--red-text:#6B1A14;
+  --radius:12px;--radius-sm:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+
+.nav{background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:54px;
+  position:sticky;top:0;z-index:100}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;background:var(--blue);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#fff}
+.firm{font-size:14px;font-weight:500}
+.date-pill{font-size:11px;color:var(--text3);background:var(--surface2);
+  padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+.client-pill{font-size:12px;color:var(--blue-text);background:var(--blue-bg);
+  padding:4px 10px;border-radius:20px;font-weight:500}
+
+/* TABS */
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;padding:0 24px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-size:13px;padding:11px 15px;cursor:pointer;color:var(--text2);
+  border:none;background:none;border-bottom:2.5px solid transparent;
+  font-family:inherit;white-space:nowrap;transition:color .15s}
+.tab.on{color:var(--text);border-bottom-color:var(--blue);font-weight:500}
+
+.page{display:none;padding:18px 24px;max-width:1100px}
+.page.on{display:block}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px}
+.m-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.m-val{font-size:21px;font-weight:500;line-height:1.2}
+.m-sub{font-size:11px;margin-top:3px}
+.pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--text2)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.card-head{padding:11px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:500}
+.card-meta{font-size:11px;color:var(--text3)}
+.card-body{padding:13px 15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.ch{position:relative}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.li{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2)}
+.ld{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table.dt{width:100%;border-collapse:collapse;font-size:12px}
+table.dt th{text-align:left;font-size:10px;font-weight:500;color:var(--text3);
+  padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.dt tr:last-child td{border-bottom:none}
+table.dt tr:hover td{background:var(--surface2)}
+.tr{text-align:right}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500}
+.badge-blue{background:var(--blue-bg);color:var(--blue-text)}
+.badge-green{background:var(--green-bg);color:var(--green-text)}
+.badge-amber{background:var(--amber-bg);color:var(--amber-text)}
+.badge-red{background:var(--red-bg);color:var(--red-text)}
+.badge-gray{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+
+/* CASHFLOW ROWS */
+.cf-row{display:flex;align-items:center;justify-content:space-between;
+  padding:9px 15px;border-bottom:1px solid var(--border);font-size:13px}
+.cf-row:last-child{border-bottom:none}
+.cf-dot{width:7px;height:7px;border-radius:50%;margin-right:8px;flex-shrink:0}
+
+/* ALERTS */
+.alert-row{display:flex;align-items:flex-start;gap:9px;padding:10px 15px;border-bottom:1px solid var(--border);font-size:12px}
+.alert-row:last-child{border-bottom:none}
+.alert-text{flex:1;line-height:1.5;color:var(--text2)}
+.alert-text strong{color:var(--text);display:block;margin-bottom:2px;font-weight:500}
+
+/* FD progress */
+.fd-bar{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;min-width:60px}
+.fd-fill{height:100%;background:var(--blue);border-radius:2px}
+
+/* MONO */
+.mono{font-family:'DM Mono',monospace}
+
+/* summary rows */
+.sum-row{background:var(--surface2) !important}
+
+@media(max-width:640px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  .page{padding:12px 14px}
+  .nav{padding:0 14px}
+  .tabs{padding:0 14px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <div class="logo">CC</div>
+    <span class="firm">{{ p.meta.advisor or 'Candor Capital' }}</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="client-pill">{{ p.meta.name }}</span>
+    <span class="date-pill">{{ p.meta.as_of }}</span>
+  </div>
+</nav>
+
+<div class="tabs">
+  <button class="tab on" onclick="go('overview',this)">Overview</button>
+  <button class="tab" onclick="go('holdings',this)">Holdings</button>
+  <button class="tab" onclick="go('cashflow',this)">Cashflow</button>
+  <button class="tab" onclick="go('tax',this)">Tax summary</button>
+  <button class="tab" onclick="go('fd',this)">FD tracker</button>
+  <button class="tab" onclick="go('alerts',this)">Alerts</button>
+</div>
+
+<!-- OVERVIEW -->
+{% set s = p.summary %}
+{% set t = p.tax %}
+<div id="pg-overview" class="page on">
+  <div class="metrics">
+    <div class="mc">
+      <div class="m-label">Portfolio value</div>
+      <div class="m-val">{% if s.total_value >= 1e7 %}₹{{ "%.2f"|format(s.total_value/1e7) }} Cr{% else %}₹{{ "%.2f"|format(s.total_value/1e5) }} L{% endif %}</div>
+      <div class="m-sub {{ 'pos' if s.total_pnl >= 0 else 'neg' }}">{{ '+' if s.total_pnl >= 0 else '' }}₹{{ "%.1f"|format(s.total_pnl/1e5) }}L unrealised gain</div>
+    </div>
+    <div class="mc">
+      <div class="m-label">Total invested</div>
+      <div class="m-val">{% if s.total_cost >= 1e7 %}₹{{ "%.2f"|format(s.total_cost/1e7) }} Cr{% else %}₹{{ "%.2f"|format(s.total_cost/1e5) }} L{% endif %}</div>
+      <div class="m-sub muted">Cost of acquisition</div>
+    </div>
+    <div class="mc">
+      <div class="m-label">Overall return</div>
+      <div class="m-val {{ 'pos' if s.pnl_pct >= 0 else 'neg' }}">{{ '+' if s.pnl_pct >= 0 else '' }}{{ "%.2f"|format(s.pnl_pct) }}%</div>
+      <div class="m-sub muted">Absolute across all assets</div>
+    </div>
+    <div class="mc">
+      <div class="m-label">Net monthly cashflow</div>
+      <div class="m-val {{ 'pos' if s.net_monthly_cf >= 0 else 'neg' }}">{{ '+' if s.net_monthly_cf >= 0 else '' }}₹{{ "{:,.0f}".format(s.net_monthly_cf|abs) }}</div>
+      <div class="m-sub muted">SWP minus SIP</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Asset allocation</span><span class="card-meta">by current value</span></div>
+      <div class="card-body">
+        <div class="leg">
+          <span class="li"><span class="ld" style="background:#185FA5"></span>Equity Stocks {{ "%.1f"|format(s.allocation.equity_stocks) }}%</span>
+          <span class="li"><span class="ld" style="background:#1D9E75"></span>Equity MF {{ "%.1f"|format(s.allocation.equity_mf) }}%</span>
+          <span class="li"><span class="ld" style="background:#534AB7"></span>Hybrid MF {{ "%.1f"|format(s.allocation.hybrid_mf) }}%</span>
+          <span class="li"><span class="ld" style="background:#888780"></span>Debt MF {{ "%.1f"|format(s.allocation.debt_mf) }}%</span>
+          <span class="li"><span class="ld" style="background:#BA7517"></span>Fixed Dep {{ "%.1f"|format(s.allocation.fixed_deposits) }}%</span>
+          <span class="li"><span class="ld" style="background:#D4537E"></span>PPF {{ "%.1f"|format(s.allocation.ppf) }}%</span>
+        </div>
+        <div class="ch" style="height:190px"><canvas id="c-alloc"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Equity vs fixed income</span></div>
+      <div class="card-body">
+        <div class="leg">
+          <span class="li"><span class="ld" style="background:#185FA5"></span>Equity {{ "%.1f"|format(s.equity_pct) }}%</span>
+          <span class="li"><span class="ld" style="background:#BA7517"></span>Fixed Income {{ "%.1f"|format(s.fi_pct) }}%</span>
+        </div>
+        <div class="ch" style="height:190px"><canvas id="c-split"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Active SIPs</span><span class="card-meta" style="background:var(--amber-bg);color:var(--amber-text);padding:2px 8px;border-radius:10px;font-size:10px">₹{{ "{:,.0f}".format(s.sip_total) }}/mo</span></div>
+      {% for sip in p.sips %}
+      <div class="cf-row"><div style="display:flex;align-items:center"><span class="cf-dot" style="background:var(--red)"></span>{{ sip.scheme }}</div><span class="neg mono" style="font-size:12px">−₹{{ "{:,.0f}".format(sip.amount) }}</span></div>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Active SWPs</span><span class="card-meta" style="background:var(--green-bg);color:var(--green-text);padding:2px 8px;border-radius:10px;font-size:10px">₹{{ "{:,.0f}".format(s.swp_total) }}/mo</span></div>
+      {% for swp in p.swps %}
+      <div class="cf-row"><div style="display:flex;align-items:center"><span class="cf-dot" style="background:var(--green)"></span>{{ swp.scheme }}</div><span class="pos mono" style="font-size:12px">+₹{{ "{:,.0f}".format(swp.amount) }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- HOLDINGS -->
+<div id="pg-holdings" class="page">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Equity holdings</span><span class="card-meta">{{ p.equities|length }} stocks · live prices</span></div>
+    <div class="tbl-wrap">
+      <table class="dt">
+        <thead><tr><th>Stock</th><th>Sector</th><th>Cap</th><th class="tr">Qty</th><th class="tr">Avg price</th><th class="tr">LTP</th><th class="tr">Invested</th><th class="tr">Value</th><th class="tr">P&L</th><th class="tr">Return</th></tr></thead>
+        <tbody>
+          {% for e in p.equities %}
+          <tr>
+            <td><strong>{{ e.name }}</strong></td>
+            <td style="color:var(--text2);font-size:11px">{{ e.sector }}</td>
+            <td><span class="badge {{ 'badge-blue' if e.cap == 'Large Cap' else ('badge-green' if e.cap == 'Mid Cap' else 'badge-amber') }}">{{ e.cap }}</span></td>
+            <td class="tr">{{ e.quantity }}</td>
+            <td class="tr mono" style="font-size:11px">₹{{ "{:,.1f}".format(e.avg_price) }}</td>
+            <td class="tr mono" style="font-size:11px">₹{{ "{:,.1f}".format(e.current_price) }}</td>
+            <td class="tr">₹{{ "{:,.0f}".format(e.cost) }}</td>
+            <td class="tr">₹{{ "{:,.0f}".format(e.current_value) }}</td>
+            <td class="tr {{ 'pos' if e.pnl >= 0 else 'neg' }}">{{ '+' if e.pnl >= 0 else '' }}₹{{ "{:,.0f}".format(e.pnl|abs) }}</td>
+            <td class="tr {{ 'pos' if e.pnl_pct >= 0 else 'neg' }}" style="font-weight:500">{{ '+' if e.pnl_pct >= 0 else '' }}{{ "%.1f"|format(e.pnl_pct) }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">Mutual fund holdings</span><span class="card-meta">{{ p.mutual_funds|length }} funds · live NAV</span></div>
+    <div class="tbl-wrap">
+      <table class="dt">
+        <thead><tr><th>Scheme</th><th>Type</th><th>AMC</th><th class="tr">Units</th><th class="tr">Avg NAV</th><th class="tr">Curr NAV</th><th class="tr">Invested</th><th class="tr">Value</th><th class="tr">P&L</th></tr></thead>
+        <tbody>
+          {% for m in p.mutual_funds %}
+          {% set type_badge = 'badge-green' if 'Equity' in m.type else ('badge-blue' if 'Hybrid' in m.type else 'badge-gray') %}
+          <tr>
+            <td style="font-weight:500;font-size:12px">{{ m.name }}</td>
+            <td><span class="badge {{ type_badge }}">{{ m.type }}</span></td>
+            <td style="color:var(--text2);font-size:11px">{{ m.amc }}</td>
+            <td class="tr mono" style="font-size:11px">{{ "%.3f"|format(m.units) }}</td>
+            <td class="tr mono" style="font-size:11px">₹{{ "{:,.2f}".format(m.avg_nav) }}</td>
+            <td class="tr mono" style="font-size:11px">₹{{ "{:,.2f}".format(m.current_nav) }}</td>
+            <td class="tr">₹{{ "{:,.0f}".format(m.cost) }}</td>
+            <td class="tr">₹{{ "{:,.0f}".format(m.current_value) }}</td>
+            <td class="tr {{ 'pos' if m.pnl >= 0 else 'neg' }}" style="font-weight:500">{{ '+' if m.pnl >= 0 else '' }}₹{{ "{:,.0f}".format(m.pnl|abs) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CASHFLOW -->
+<div id="pg-cashflow" class="page">
+  <div class="metrics">
+    <div class="mc"><div class="m-label">SWP monthly income</div><div class="m-val pos">+₹{{ "{:,.0f}".format(s.swp_total) }}</div></div>
+    <div class="mc"><div class="m-label">SIP monthly outflow</div><div class="m-val neg">−₹{{ "{:,.0f}".format(s.sip_total) }}</div></div>
+    <div class="mc"><div class="m-label">Net monthly CF</div><div class="m-val {{ 'pos' if s.net_monthly_cf >= 0 else 'neg' }}">{{ '+' if s.net_monthly_cf >= 0 else '' }}₹{{ "{:,.0f}".format(s.net_monthly_cf|abs) }}</div></div>
+    <div class="mc"><div class="m-label">Annual FD interest</div><div class="m-val pos">~₹{{ "{:,.0f}".format(p.fixed_deposits|sum(attribute='invested')|float * 0.075) }}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">All cashflows</span></div>
+    {% for swp in p.swps %}
+    <div class="cf-row"><div style="display:flex;align-items:center"><span class="cf-dot" style="background:var(--green)"></span><strong style="font-weight:500">{{ swp.scheme }}</strong>&nbsp;<span style="color:var(--text3);font-size:11px">(SWP)</span></div><span class="pos mono">+₹{{ "{:,.0f}".format(swp.amount) }}/mo</span></div>
+    {% endfor %}
+    {% for sip in p.sips %}
+    <div class="cf-row"><div style="display:flex;align-items:center"><span class="cf-dot" style="background:var(--red)"></span><strong style="font-weight:500">{{ sip.scheme }}</strong>&nbsp;<span style="color:var(--text3);font-size:11px">(SIP)</span></div><span class="neg mono">−₹{{ "{:,.0f}".format(sip.amount) }}/mo</span></div>
+    {% endfor %}
+    <div class="cf-row sum-row" style="font-weight:500"><div>Net monthly cashflow</div><span class="{{ 'pos' if s.net_monthly_cf >= 0 else 'neg' }} mono">{{ '+' if s.net_monthly_cf >= 0 else '' }}₹{{ "{:,.0f}".format(s.net_monthly_cf|abs) }}/mo</span></div>
+  </div>
+</div>
+
+<!-- TAX -->
+<div id="pg-tax" class="page">
+  <div class="metrics">
+    <div class="mc"><div class="m-label">Est. LTCG</div><div class="m-val">₹{{ "{:,.0f}".format(t.ltcg_gains) }}</div><div class="m-sub muted">12.5% above ₹1.25L</div></div>
+    <div class="mc"><div class="m-label">Est. STCG</div><div class="m-val">₹{{ "{:,.0f}".format(t.stcg_gains) }}</div><div class="m-sub muted">@ 20%</div></div>
+    <div class="mc"><div class="m-label">LTCG tax liability</div><div class="m-val neg">₹{{ "{:,.0f}".format(t.estimated_ltcg_tax) }}</div></div>
+    <div class="mc"><div class="m-label">Harvestable losses</div><div class="m-val pos">₹{{ "{:,.0f}".format(t.harvestable_losses) }}</div><div class="m-sub pos">Can offset gains</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">MF gain/loss by fund</span></div>
+    <div class="tbl-wrap">
+      <table class="dt">
+        <thead><tr><th>Fund</th><th>Type</th><th class="tr">Invested</th><th class="tr">Current value</th><th class="tr">P&L</th><th class="tr">Return</th></tr></thead>
+        <tbody>
+          {% for m in p.mutual_funds %}
+          <tr>
+            <td style="font-weight:500;font-size:12px">{{ m.name }}</td>
+            <td><span class="badge {{ 'badge-green' if 'Equity' in m.type else 'badge-gray' }}">{{ m.type }}</span></td>
+            <td class="tr">₹{{ "{:,.0f}".format(m.cost) }}</td>
+            <td class="tr">₹{{ "{:,.0f}".format(m.current_value) }}</td>
+            <td class="tr {{ 'pos' if m.pnl >= 0 else 'neg' }}" style="font-weight:500">{{ '+' if m.pnl >= 0 else '' }}₹{{ "{:,.0f}".format(m.pnl|abs) }}</td>
+            <td class="tr {{ 'pos' if m.pnl_pct >= 0 else 'neg' }}">{{ '+' if m.pnl_pct >= 0 else '' }}{{ "%.1f"|format(m.pnl_pct) }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- FD TRACKER -->
+<div id="pg-fd" class="page">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Fixed deposit tracker</span><span class="card-meta">{{ p.fixed_deposits|length }} active FDs</span></div>
+    <div class="tbl-wrap">
+      <table class="dt">
+        <thead><tr><th>#</th><th>Bank</th><th class="tr">Invested</th><th class="tr">Curr value</th><th class="tr">Rate</th><th>Payout</th><th>Maturity</th><th>Days left</th><th>Instruction</th><th>Progress</th></tr></thead>
+        <tbody>
+          {% for fd in p.fixed_deposits %}
+          {% set days_left = fd.days_left if fd.days_left is defined else 999 %}
+          {% set urgent = days_left < 90 %}
+          <tr>
+            <td style="color:var(--text3)">{{ loop.index }}</td>
+            <td>{{ fd.bank }}</td>
+            <td class="tr" style="font-weight:500">₹{{ "{:,.0f}".format(fd.invested) }}</td>
+            <td class="tr pos">₹{{ "{:,.0f}".format(fd.current_value) }}</td>
+            <td class="tr" style="font-weight:500">{{ "%.2f"|format(fd.roi * 100) }}%</td>
+            <td style="font-size:11px;color:var(--text2)">{{ fd.payout }}</td>
+            <td style="{{ 'color:var(--red);font-weight:500' if urgent else '' }}">{{ fd.maturity_date }}{{ ' ⚠' if urgent else '' }}</td>
+            <td style="{{ 'color:var(--red)' if urgent else 'color:var(--text3)' }};font-size:12px">{{ days_left }} days</td>
+            <td><span class="badge {{ 'badge-green' if fd.instruction == 'Renewal' else 'badge-gray' }}">{{ fd.instruction }}</span></td>
+            <td>
+              {% set gain_pct = ((fd.current_value - fd.invested) / fd.invested * 100) if fd.invested else 0 %}
+              <div class="fd-bar" style="width:80px"><div class="fd-fill" style="width:{{ [gain_pct * 8, 100]|min }}%"></div></div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">+{{ "%.1f"|format(gain_pct) }}%</div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if p.insurance %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">Insurance policies</span></div>
+    <div class="tbl-wrap">
+      <table class="dt">
+        <thead><tr><th>Policy</th><th>Type</th><th class="tr">Sum assured</th><th class="tr">Annual premium</th><th>End date</th></tr></thead>
+        <tbody>
+          {% for ins in p.insurance %}
+          <tr>
+            <td style="font-weight:500">{{ ins.name }}</td>
+            <td><span class="badge badge-blue">{{ ins.type }}</span></td>
+            <td class="tr">₹{{ "{:,.0f}".format(ins.sum_assured) }}</td>
+            <td class="tr">₹{{ "{:,.0f}".format(ins.annual_premium) }}</td>
+            <td>{{ ins.end_date }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ALERTS -->
+<div id="pg-alerts" class="page">
+  <div class="card">
+    <div class="card-head"><span class="card-title">All alerts</span><span class="card-meta">Updated daily</span></div>
+    {% for a in p.alerts %}
+    {% set badge_cls = 'badge-red' if a.type == 'action' else ('badge-amber' if a.type == 'warning' else ('badge-green' if a.type == 'ok' else 'badge-blue')) %}
+    {% set badge_label = 'Action needed' if a.type == 'action' else (a.type|title) %}
+    <div class="alert-row">
+      <span class="badge {{ badge_cls }}" style="margin-top:2px;flex-shrink:0">{{ badge_label }}</span>
+      <div class="alert-text"><strong>{{ a.title }}</strong>{{ a.body }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+function go(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+const COLORS=['#185FA5','#1D9E75','#534AB7','#888780','#BA7517','#D4537E'];
+function donut(id,data,labels,colors){
+  const el=document.getElementById(id);
+  if(!el)return;
+  new Chart(el,{type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors||COLORS,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.parsed.toFixed(1)+'%'}}}}});
+}
+const alloc = {{ p.summary.allocation | tojson }};
+donut('c-alloc',
+  [alloc.equity_stocks,alloc.equity_mf,alloc.hybrid_mf,alloc.debt_mf,alloc.fixed_deposits,alloc.ppf],
+  ['Equity Stocks','Equity MF','Hybrid MF','Debt MF','Fixed Dep','PPF']);
+donut('c-split',
+  [{{ p.summary.equity_pct }},{{ p.summary.fi_pct }}],
+  ['Equity','Fixed Income'],['#185FA5','#BA7517']);
+
+// Auto-refresh prices every 5 minutes
+setInterval(()=>fetch('/api/client/{{ p.meta.slug }}')
+  .then(r=>r.json()).then(d=>console.log('Portfolio refreshed',d.meta.as_of))
+  .catch(()=>{}), 300000);
+</script>
+</body>
+</html>
